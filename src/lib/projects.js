@@ -7,6 +7,12 @@ import huayinImg from "../Images/Huain_trade.png";
 // left out rather than made up.
 //
 // group: the filter category used on the portfolio page.
+//
+// review: the client's own words, shown on the home page. Leave it null
+// until the client has actually given a quote and agreed to it being shown.
+// Shape: { quote: "...", name: "Client name", role: "Owner, Company" }
+// While it is null the home page shows the project description instead,
+// with no stars or quote marks.
 export const PROJECTS = [
   {
     id: "vizag-yards",
@@ -20,6 +26,7 @@ export const PROJECTS = [
     link: "https://www.vizagyards.com/",
     image: vizagYardsImg,
     alt: "Vizag Yards website homepage",
+    review: null,
   },
   {
     id: "rr-bros",
@@ -34,6 +41,7 @@ export const PROJECTS = [
     link: "https://rrbros.in/",
     image: rrbrosImg,
     alt: "RR Bros online store homepage",
+    review: null,
   },
   {
     id: "huayin-trade",
@@ -48,6 +56,7 @@ export const PROJECTS = [
     link: "https://www.huaintrade.com/",
     image: huayinImg,
     alt: "Huayin Trade platform homepage",
+    review: null,
   },
 ];
 
