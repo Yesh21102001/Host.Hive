@@ -9,8 +9,8 @@ import QuoteForm from "./QuoteForm/QuoteForm";
 import { FaArrowRight, FaCheckCircle, FaCode, FaShoppingCart, FaMobileAlt, FaSearch, FaStar, FaTimes, FaEnvelope, FaPhoneAlt, FaMapMarkerAlt, FaClock, FaExternalLinkAlt } from "react-icons/fa";
 import { faqs } from "../lib/faqs";
 import { PLANS } from "../lib/pricing";
-import { PROJECTS } from "../lib/projects";
 import { STATS, PHONE_DISPLAY, EMAIL, ADDRESS_LINE, HOURS_LINE } from "../lib/site";
+import TrackedProjectLink from "./Portfolio/TrackedProjectLink";
 
 const services = [
   { icon: <FaCode />, title: "Website design", desc: "Custom websites that match your brand and turn visitors into enquiries. Fast, clean and built to be found on Google.", href: "/website-development-vizag", tags: ["Business sites", "Landing pages", "Redesigns"] },
@@ -43,6 +43,7 @@ const Stars = () => (
 
 const Home = () => {
   const [showPopup, setShowPopup] = useState(false);
+  const [projects, setProjects] = useState([]);
 
   // Close the popup with the Escape key.
   useEffect(() => {
@@ -52,6 +53,18 @@ const Home = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, [showPopup]);
 
+  useEffect(() => {
+    fetch("/api/projects")
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`Could not load projects (${response.status}).`);
+        return response.json();
+      })
+      .then((data) => {
+        if (Array.isArray(data)) setProjects(data);
+        else throw new Error("The projects response was not a list.");
+      })
+      .catch((error) => console.error("Could not load published projects:", error));
+  }, []);
 
   return (
     <main className="hm">
@@ -231,7 +244,7 @@ const Home = () => {
           </div>
 
           <div className="hm-quotes">
-            {PROJECTS.slice(0, 3).map((p, i) => {
+            {projects.slice(0, 3).map((p, i) => {
               const lead = i === 0;
               return (
                 <figure key={p.id} className={`hm-quote ${lead ? "hm-quote--lead theme-dark" : ""}`}>
@@ -247,16 +260,16 @@ const Home = () => {
                   {p.result && <span className="hm-quote__result">{p.result}</span>}
                   <figcaption>
                     <span className="hm-quote__thumb">
-                      <Image src={p.image} alt="" fill sizes="64px" style={{ objectFit: "cover", objectPosition: "top left" }} />
+                      <Image src={p.image} alt="" fill unoptimized sizes="64px" style={{ objectFit: "cover", objectPosition: "top left" }} />
                     </span>
                     <span>
                       <strong>{p.review ? p.review.name : p.title}</strong>
                       <small>{p.review ? `${p.review.role} · ${p.title}` : p.subtitle}</small>
                     </span>
                     {p.link && (
-                      <a href={p.link} target="_blank" rel="noopener noreferrer" className="hm-quote__link" aria-label={`Visit ${p.title}`}>
+                      <TrackedProjectLink projectId={p.id} href={p.link} className="hm-quote__link" ariaLabel={`Visit ${p.title}`}>
                         <FaExternalLinkAlt />
-                      </a>
+                      </TrackedProjectLink>
                     )}
                   </figcaption>
                 </figure>

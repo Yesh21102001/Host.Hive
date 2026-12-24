@@ -17,3 +17,5 @@ Built with [Next.js](https://nextjs.org) (App Router) and React 19.
 ## Environment
 
 Copy `.env.example` to `.env.local` if you need the variables it lists. Next.js reads variables prefixed with `NEXT_PUBLIC_` in the browser.
+
+Project management and click tracking live in the sibling `backend/` Node.js service. The standalone admin dashboard lives in `../admin/`. See the repository-root README for setup instructions.

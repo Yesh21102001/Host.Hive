@@ -1,7 +1,3 @@
-import vizagYardsImg from "../Images/Vizag-yards.png";
-import rrbrosImg from "../Images/rrbros.png";
-import huayinImg from "../Images/Huain_trade.png";
-
 // Projects shown on the portfolio page.
 // Only facts we have are filled in. A missing result, year or link is
 // left out rather than made up.
@@ -24,7 +20,7 @@ export const PROJECTS = [
     result: null,
     year: null,
     link: "https://www.vizagyards.com/",
-    image: vizagYardsImg,
+    image: "/images/projects/Vizag-yards.png",
     alt: "Vizag Yards website homepage",
     review: null,
   },
@@ -39,7 +35,7 @@ export const PROJECTS = [
     result: "Stronger online presence",
     year: "2024",
     link: "https://rrbros.in/",
-    image: rrbrosImg,
+    image: "/images/projects/rrbros.png",
     alt: "RR Bros online store homepage",
     review: null,
   },
@@ -54,7 +50,7 @@ export const PROJECTS = [
     result: "Buyers in 30+ countries",
     year: "2024",
     link: "https://www.huaintrade.com/",
-    image: huayinImg,
+    image: "/images/projects/Huain_trade.png",
     alt: "Huayin Trade platform homepage",
     review: null,
   },

@@ -1,98 +1,96 @@
+﻿"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import "../Home.css";
+import { FiArrowUpRight } from "react-icons/fi";
+import TrackedProjectLink from "./TrackedProjectLink";
 import "./Portfolio.css";
-import { FaArrowRight, FaExternalLinkAlt, FaPlus, FaStar } from "react-icons/fa";
-import { PROJECTS } from "../../lib/projects";
 
-const Portfolio = () => {
+function DotMark() {
   return (
-    <main>
-      {/* ── CASE STUDIES ───────────────────────────── */}
-      <section className="section pf-cases" aria-labelledby="pf-title">
-        <div className="container">
-          {/* Hidden visually, kept for search engines and screen readers */}
-          <h1 id="pf-title" className="pf-sr-only">Host Hive portfolio: website and e-commerce projects</h1>
-          {PROJECTS.map((p, i) => (
-            <article key={p.id} className={`pf-case ${i % 2 ? "pf-case--flip" : ""}`}>
-              <div className="pf-case__media">
-                <div className="pf-browser">
-                  <div className="pf-browser__bar">
-                    <i /><i /><i />
-                    {p.link && <span>{p.link.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}</span>}
-                  </div>
-                  <div className="pf-browser__screen">
-                    <Image
-                      src={p.image}
-                      alt={p.alt}
-                      fill
-                      priority={i === 0}
-                      sizes="(max-width: 1024px) 100vw, 58vw"
-                      style={{ objectFit: "cover", objectPosition: "top" }}
-                    />
-                  </div>
-                </div>
-              </div>
+    <svg className="pf-mark" viewBox="0 0 100 100" aria-hidden="true">
+      {Array.from({ length: 54 }, (_, i) => {
+        const radius = Math.sqrt(i + 1) * 6.1;
+        const angle = i * 2.39996;
+        return <circle key={i} cx={50 + radius * Math.cos(angle)} cy={50 + radius * Math.sin(angle)} r="2.8" />;
+      })}
+    </svg>
+  );
+}
 
-              <div className="pf-case__body">
-                <span className="pf-case__num">{String(i + 1).padStart(2, "0")}</span>
-                <span className="pf-case__cat">{p.category}</span>
-                <h2>{p.title}</h2>
-                <p className="pf-case__subtitle">{p.subtitle}</p>
-                <p className="pf-case__text">{p.description}</p>
+function Project({ project }) {
+  const { id, title, category, subtitle, description, image, alt, link, year, result, review } = project;
+  const initials = title.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("");
+  const content = (
+    <>
+      <span className="pf-shot">
+        <Image src={image} alt={alt || title} fill unoptimized />
+      </span>
+      <span className="pf-labels">
+        <span className="pf-tag">{category || "Website"}</span>
+        <span className="pf-monogram" aria-hidden="true">{initials}</span>
+      </span>
+      <span className="pf-title">{title}{link && <FiArrowUpRight aria-hidden="true" />}</span>
+    </>
+  );
+  return (
+    <article className="pf-project">
+      <h2>
+        {link ? (
+          <TrackedProjectLink projectId={id} href={link} ariaLabel={`Visit ${title} in a new tab`}>
+            {content}
+          </TrackedProjectLink>
+        ) : content}
+      </h2>
+      <p>{description || subtitle}</p>
+      {(year || result) && <p className="pf-result">{[year, result].filter(Boolean).join(" · ")}</p>}
+      {review && (
+        <figure>
+          <blockquote>&ldquo;{review.quote}&rdquo;</blockquote>
+          <figcaption>{[review.name, review.role].filter(Boolean).join(" · ")}</figcaption>
+        </figure>
+      )}
+    </article>
+  );
+}
 
-                {(p.year || p.result) && (
-                  <dl className="pf-case__facts">
-                    {p.year && <div><dt>Year</dt><dd>{p.year}</dd></div>}
-                    {p.result && <div><dt>Outcome</dt><dd>{p.result}</dd></div>}
-                  </dl>
-                )}
+export default function Portfolio({ projects }) {
+  const [filter, setFilter] = useState(null);
+  const categories = new Map();
+  for (const { category } of projects) {
+    if (category) categories.set(category, (categories.get(category) || 0) + 1);
+  }
+  const visible = filter ? projects.filter(project => project.category === filter) : projects;
 
-                {p.review && (
-                  <figure className="pf-case__review">
-                    <div className="pf-case__stars" aria-label="5 out of 5 stars">
-                      {Array.from({ length: 5 }).map((_, j) => <FaStar key={j} />)}
-                    </div>
-                    <blockquote>&ldquo;{p.review.quote}&rdquo;</blockquote>
-                    <figcaption><strong>{p.review.name}</strong> · {p.review.role}</figcaption>
-                  </figure>
-                )}
-
-                {p.link && (
-                  <a href={p.link} target="_blank" rel="noopener noreferrer" className="btn btn-outline pf-case__link">
-                    Visit live site <FaExternalLinkAlt />
-                  </a>
-                )}
-              </div>
-            </article>
-          ))}
-
-          {/* Invitation card: the visitor's project could be next */}
-          <Link href="/contact" className="pf-next">
-            <span className="pf-next__icon"><FaPlus /></span>
-            <span className="pf-next__copy">
-              <strong>Your project could be next</strong>
-              <span>Website, online store, app or platform. Tell us what you need and get a written quote within 24 hours.</span>
-            </span>
-            <span className="pf-next__go">Start a project <FaArrowRight /></span>
-          </Link>
-        </div>
-      </section>
-
-      {/* ── CTA ────────────────────────────────────── */}
-      <section className="theme-dark pf-cta">
-        <div className="container pf-cta__inner">
-          <span className="eyebrow">Let&apos;s work together</span>
-          <h2>Have a project in mind? <span className="highlight">Let&apos;s talk.</span></h2>
-          <p>Tell us what you need. We reply within 24 hours with a clear plan and a written quote.</p>
-          <div className="pf-cta__actions">
-            <Link href="/contact" className="btn btn-primary">Start your project <FaArrowRight /></Link>
-            <Link href="/pricing" className="btn btn-outline">See pricing</Link>
+  return (
+    <main className="pf-work">
+      <div className="pf-wrap">
+        <h1>Browse by category</h1>
+        <div className="pf-top">
+          <div className="pf-total">
+            <DotMark />
+            <div><strong>{projects.length}</strong> {projects.length === 1 ? "project" : "projects"}</div>
           </div>
+          {categories.size > 0 && (
+            <div className="pf-filters" role="group" aria-label="Filter projects">
+              {[[null, projects.length], ...categories].map(([category, count]) => (
+                <button key={category ?? ""} aria-pressed={category === filter} onClick={() => setFilter(category)}>
+                  {category || "All projects"} <span>{count}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-      </section>
+        <div className="pf-grid" aria-live="polite">
+          {visible.map(project => <Project key={project.id} project={project} />)}
+          {!projects.length && <p>No projects available right now.</p>}
+        </div>
+        <div className="pf-links">
+          <Link href="/contact">Start a project <FiArrowUpRight /></Link>
+          <Link href="/pricing">See pricing <FiArrowUpRight /></Link>
+        </div>
+      </div>
     </main>
   );
-};
-
-export default Portfolio;
+}

@@ -2,6 +2,9 @@ import Portfolio from "../../Components/Portfolio/Portfolio";
 import JsonLd from "../../Components/SEO/JsonLd";
 import { buildMetadata } from "../../lib/site";
 import { breadcrumbSchema } from "../../lib/schema";
+import { getPublicProjects } from "../../lib/project-store";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = buildMetadata({
   title: "Portfolio | Website & E-Commerce Projects | Host Hive",
@@ -10,7 +13,7 @@ export const metadata = buildMetadata({
   path: "/portfolio",
 });
 
-export default function Page() {
+export default async function Page() {
   return (
     <>
       <JsonLd
@@ -19,7 +22,7 @@ export default function Page() {
           { name: "Portfolio", path: "/portfolio" },
         ])}
       />
-      <Portfolio />
+      <Portfolio projects={await getPublicProjects()} />
     </>
   );
 }
